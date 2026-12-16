@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Game, Line, Person } from '../types'
 import type { MetricKey } from '../lib/games'
-import { suggestLines, SUGGESTIONS, SUGGEST_MIN_GAMES } from '../lib/suggest'
+import { suggestLines, SUGGESTIONS } from '../lib/suggest'
 import { usePersistentState } from '../usePersistentState'
 
 interface Props {
@@ -12,14 +12,15 @@ interface Props {
   pmAvailable: boolean
   /** Kalles med navnet på grunnlaget og de ferdige rekkene */
   onMake: (label: string, lines: Line[]) => void
+  minGames: number
+  onMinGames: (v: number) => void
 }
 
 /** Setter sammen rekker fra sesongstatistikken (se suggestLines). */
-export function SuggestPanel({ games, people, plusMinus, pmAvailable, onMake }: Props) {
+export function SuggestPanel({ games, people, plusMinus, pmAvailable, onMake, minGames, onMinGames }: Props) {
   const [basis, setBasis] = usePersistentState<MetricKey>('stange-stats:basis', 'pts', (v) =>
     SUGGESTIONS.some((x) => x.key === v) ? (v as MetricKey) : undefined,
   )
-  const [minGames, setMinGames] = usePersistentState('stange-stats:minGames', SUGGEST_MIN_GAMES, (v) => (typeof v === 'number' && v >= 1 ? v : undefined))
   const [made, setMade] = useState(false)
   const options = SUGGESTIONS.filter((x) => pmAvailable || x.key !== 'pm')
   const basisKey = options.some((x) => x.key === basis) ? basis : 'pts'
@@ -40,7 +41,8 @@ export function SuggestPanel({ games, people, plusMinus, pmAvailable, onMake }: 
       </select>
       <button
         onClick={() => {
-          onMake(basisLabel, suggestLines(games, people, basisKey, plusMinus, minGames))
+          const lines = suggestLines(games, people, basisKey, plusMinus, minGames)
+          onMake(basisLabel, lines)
           setMade(true)
         }}
         className="rounded-lg bg-ink px-3.5 py-1.5 font-medium text-canvas hover:bg-ink/85"
@@ -54,13 +56,13 @@ export function SuggestPanel({ games, people, plusMinus, pmAvailable, onMake }: 
           min={1}
           max={13}
           value={minGames}
-          onChange={(e) => setMinGames(Math.max(1, Number(e.target.value) || 1))}
+          onChange={(e) => onMinGames(Math.max(1, Number(e.target.value) || 1))}
           className="w-12 rounded-lg border border-line-strong bg-surface px-1.5 py-1 text-center text-xs"
         />
         kamper
       </label>
-      <span className="text-xs text-ink-2">Én center per rekke, vinger og backer på sin vanlige side, to 5.-løpere på 5. rekke</span>
-      {made && <span className="text-xs text-emerald-400">✓ Rekkene er satt inn under</span>}
+      <span className="text-xs text-ink-2">Én center per rekke, vinger og backer på sin vanlige side, tre løpere på 5. rekke</span>
+      {made && <span className="text-xs text-emerald-700">✓ Rekkene er satt inn under</span>}
     </div>
   )
 }

@@ -154,7 +154,7 @@ export function estimateIceTime(games: Game[], byLine: Record<number, number> = 
   })
 }
 
-export type MetricKey = 'pts' | 'g' | 'a' | 'shots' | 'shotPct' | 'onIce' | 'pm' | 'ppk' | 'gpk' | 'p10' | 'g10'
+export type MetricKey = 'pts' | 'g' | 'a' | 'shots' | 'shotPct' | 'onIce' | 'pm' | 'ppk' | 'gpk' | 'p10' | 'g10' | 'apk' | 'a10'
 
 export const METRICS: { key: MetricKey; label: string; short: string; help: string }[] = [
   { key: 'pts', label: 'Poeng', short: 'P', help: 'Mål + assist' },
@@ -166,8 +166,10 @@ export const METRICS: { key: MetricKey; label: string; short: string; help: stri
   { key: 'onIce', label: 'På isen ved mål', short: 'På is', help: 'Antall Stange-mål spilleren var på isen ved' },
   { key: 'ppk', label: 'Poeng / kamp', short: 'P/K', help: 'Poeng per spillerkamp' },
   { key: 'gpk', label: 'Mål / kamp', short: 'M/K', help: 'Mål per spillerkamp' },
+  { key: 'apk', label: 'Assist / kamp', short: 'A/K', help: 'Assist per spillerkamp' },
   { key: 'p10', label: 'Poeng / 10 min', short: 'P/10', help: 'Poeng per 10 minutter på isen – ANSLAG ut fra rekka (minutter per rekke kan endres i istidskortet), ikke målt istid' },
   { key: 'g10', label: 'Mål / 10 min', short: 'M/10', help: 'Mål per 10 minutter på isen – ANSLAG ut fra rekka, ikke målt istid' },
+  { key: 'a10', label: 'Assist / 10 min', short: 'A/10', help: 'Assist per 10 minutter på isen – ANSLAG ut fra rekka, ikke målt istid' },
 ]
 
 export interface Totals {
@@ -215,13 +217,15 @@ export function metricValue(t: Totals, key: MetricKey): number {
     case 'gpk': return t.gp ? t.g / t.gp : 0
     case 'p10': return t.toi ? ((t.g + t.a) / t.toi) * 10 : 0
     case 'g10': return t.toi ? (t.g / t.toi) * 10 : 0
+    case 'apk': return t.gp ? t.a / t.gp : 0
+    case 'a10': return t.toi ? (t.a / t.toi) * 10 : 0
     default: return t[key]
   }
 }
 
 export function formatMetric(v: number, key: MetricKey): string {
   if (key === 'shotPct') return `${(v * 100).toFixed(1).replace('.', ',')} %`
-  if (key === 'ppk' || key === 'gpk' || key === 'p10' || key === 'g10') return v.toFixed(2).replace('.', ',')
+  if (key === 'ppk' || key === 'gpk' || key === 'p10' || key === 'g10' || key === 'apk' || key === 'a10') return v.toFixed(2).replace('.', ',')
   if (key === 'pm') return v > 0 ? `+${v}` : String(v)
   return String(v)
 }

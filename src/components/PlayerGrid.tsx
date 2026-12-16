@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Game, Person } from '../types'
 import { formatMetric, metricValue, total, METRICS, type MetricKey } from '../lib/games'
-import { LINE_COLORS } from '../config'
+import { LINE_COLORS, SUGGEST_EXCLUDE } from '../config'
 
 interface Props {
   games: Game[]
@@ -31,6 +31,7 @@ export function PlayerGrid({ games, people, metric, metrics, plusMinus, onMetric
 
   const rows = useMemo(() => {
     return [...people.values()]
+      .filter((p) => !SUGGEST_EXCLUDE.has(p.personId))
       .map((person) => {
         const pgs = games.map((g) => g.players.get(person.personId))
         const t = total(

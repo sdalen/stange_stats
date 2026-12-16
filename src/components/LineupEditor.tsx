@@ -1,4 +1,5 @@
 import type { Game, Line, LineSource, Person } from '../types'
+import { SUGGEST_EXCLUDE } from '../config'
 import { isD } from '../lib/games'
 import { LineDot } from './ui'
 
@@ -114,7 +115,7 @@ export function LineupEditor({ lines, people, games, onChange, onLoadGame, lastG
         >
           <option value={0}>– ingen –</option>
           {sorted
-            .filter((p) => !pickable || pickable.has(p.personId) || p.personId === value)
+            .filter((p) => (!pickable || pickable.has(p.personId)) && !SUGGEST_EXCLUDE.has(p.personId) || p.personId === value)
             .map((p) => (
             <option key={p.personId} value={p.personId}>
               {p.lastName}, {p.firstName.split(' ')[0]} ({p.posLabel}){p.center && p.mainPos !== 'C' ? ' · kan C' : ''}

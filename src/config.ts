@@ -13,7 +13,10 @@ export const LINE_COLORS: Record<number, string> = {
   5: '#d9457f',
 }
 
-/** Tas aldri med når rekker lages fra stats (innlånte/enkeltkamper). */
+/**
+ * Innlånte/enkeltkamper: holdes utenfor forslag, spillerlister, velgerne og tabellene.
+ * De vises bare der de faktisk står i et laguttak fra hockey live (rekkene fra en kamp, «Slik har det gått»).
+ */
 export const SUGGEST_EXCLUDE = new Set([
   10575793, // Castberg
   9049508, // Røhne

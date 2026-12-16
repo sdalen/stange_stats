@@ -12,6 +12,8 @@ import { Findings } from './components/Findings'
 import { PlayerGrid } from './components/PlayerGrid'
 import { IceTimeTable } from './components/IceTimeTable'
 import { PrevSeasonTable } from './components/PrevSeasonTable'
+import { OutsideList } from './components/OutsideList'
+import { SUGGESTIONS, SUGGEST_MIN_GAMES } from './lib/suggest'
 import { GameHistory } from './components/GameHistory'
 import { LineupHistory } from './components/LineupHistory'
 
@@ -89,6 +91,7 @@ export default function App() {
   const [primary, setPrimary] = usePersistentState<MetricKey>('stange-stats:primary', 'pts', (v) => (METRICS.some((m) => m.key === v) ? (v as MetricKey) : undefined))
   const [withDefense, setWithDefense] = usePersistentState('stange-stats:withDefense', false, (v) => (typeof v === 'boolean' ? v : undefined))
   const [historyBasis, setHistoryBasis] = usePersistentState<'pts' | 'g'>('stange-stats:historyBasis', 'pts', (v) => (v === 'pts' || v === 'g' ? v : undefined))
+  const [minGames, setMinGames] = usePersistentState('stange-stats:minGames', SUGGEST_MIN_GAMES, (v) => (typeof v === 'number' && v >= 1 ? v : undefined))
   const [showPlayers, setShowPlayers] = usePersistentState('stange-stats:showPlayers', false, (v) => (typeof v === 'boolean' ? v : undefined))
   const [withoutTop, setWithoutTop] = usePersistentState('stange-stats:withoutTop', false, (v) => (typeof v === 'boolean' ? v : undefined))
   const [showIceTime, setShowIceTime] = usePersistentState('stange-stats:showIceTime', false, (v) => (typeof v === 'boolean' ? v : undefined))
@@ -222,6 +225,8 @@ export default function App() {
               people={suggestPeople}
               plusMinus={plusMinus}
               pmAvailable={!cutoffGame}
+            minGames={minGames}
+            onMinGames={setMinGames}
               onMake={(label, l) =>
                 setChoice({
                   source: { type: 'suggest', label },
@@ -252,6 +257,14 @@ export default function App() {
             pickable={roster}
             statsBeforeSource={source.type === 'game' && cutoffGame?.id === source.gameId}
             onStatsBeforeSource={() => source.type === 'game' && setStatsBefore(cutoffGame?.id === source.gameId ? null : source.gameId)}
+          />
+          <OutsideList
+            games={statsGames}
+            people={roster ? suggestPeople : people}
+            lines={lines}
+            plusMinus={plusMinus}
+            metric={source.type === 'suggest' ? (SUGGESTIONS.find((x) => x.label === source.label)?.key ?? 'pts') : 'pts'}
+            minGames={source.type === 'suggest' ? minGames : undefined}
           />
         </Card>
 

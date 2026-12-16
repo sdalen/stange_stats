@@ -1,6 +1,6 @@
 import type { Game, Person } from '../types'
 import { metricValue, total } from '../lib/games'
-import { ICE_TIME_BY_LINE, LINE_COLORS } from '../config'
+import { ICE_TIME_BY_LINE, LINE_COLORS, SUGGEST_EXCLUDE } from '../config'
 
 interface Props {
   games: Game[]
@@ -18,7 +18,7 @@ const fmt = (v: number, d = 2) => v.toFixed(d).replace('.', ',')
 export function IceTimeTable({ games, people, minGames = 3, iceTime, onIceTime }: Props) {
   const isDefault = [1, 2, 3, 4, 5].every((l) => iceTime[l] === ICE_TIME_BY_LINE[l])
   const rows = [...people.values()]
-    .filter((p) => !p.defense)
+    .filter((p) => !p.defense && !SUGGEST_EXCLUDE.has(p.personId))
     .map((person) => {
       const pgs = games.map((g) => g.players.get(person.personId)).filter((p) => p !== undefined)
       const t = total(pgs)
