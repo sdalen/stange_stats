@@ -11,6 +11,7 @@ import { LineBreakdown } from './components/LineBreakdown'
 import { Findings } from './components/Findings'
 import { PlayerGrid } from './components/PlayerGrid'
 import { IceTimeTable } from './components/IceTimeTable'
+import { PrevSeasonTable } from './components/PrevSeasonTable'
 import { GameHistory } from './components/GameHistory'
 import { LineupHistory } from './components/LineupHistory'
 
@@ -396,6 +397,9 @@ export default function App() {
           ) : (
             <p className="text-xs text-ink-2">Mål/assist og rekke for hver spiller i hver kamp.</p>
           )}
+        </Card>
+        <Card eyebrow="Forrige sesong" title="Poeng 2025/26 (U18 2.div)" toggleKey="prevSeason">
+          <PrevSeasonTable games={games} />
         </Card>
       </main>
     </div>
