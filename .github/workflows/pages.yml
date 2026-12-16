@@ -1,0 +1,46 @@
+# Henter ferske data fra hockey.no, bygger appen og publiserer den på GitHub Pages.
+# Kjører hver natt, ved push til main, og manuelt (Actions → «Publiser» → Run workflow), f.eks. rett etter en kamp.
+name: Publiser
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # hver natt kl. 03:00 UTC (04:00 norsk vintertid)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Hent data fra hockey.no
+        run: npm run fetch-data
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

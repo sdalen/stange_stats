@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/* Designtokens: rolig, nøytral base med én mørk aksentfarge. Rekkefargene ligger i config.ts. */
+@theme {
+  --font-sans: 'Inter', 'SF Pro Text', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-canvas: #f4f4f2; /* sidebakgrunn – nøytral, lett varm grå */
+  --color-surface: #ffffff; /* kort og kontroller */
+  --color-raised: #f8f8f7; /* hover / totalrader */
+  --color-ink: #0b0b0c; /* primærtekst */
+  --color-ink-2: #4f4f56;
+  --color-ink-3: #8a8a92;
+  --color-line: #e6e6e3; /* hårlinjer */
+  --color-line-strong: #d3d3cf;
+  --color-navy: #0b0b0c; /* aksent = nesten svart (monokrom) */
+  --color-accent-soft: rgb(11 11 12 / 0.05);
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+  color-scheme: light;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+select,
+input,
+button {
+  @apply transition-colors;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible {
+  @apply outline-2 outline-offset-2 outline-navy;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Brede tabeller på mobil: første kolonne (rekke/spiller) står fast når man scroller sideveis. */
+@media (max-width: 1023px) {
+  .stick-first > :is(thead, tbody, tfoot) > tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--color-surface);
+    background-image: var(--row-tint, none);
+  }
+}
