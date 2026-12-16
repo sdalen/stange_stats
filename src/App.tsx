@@ -214,21 +214,24 @@ export default function App() {
       </div>
 
       <main className="mx-auto flex max-w-[1500px] flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-6 sm:py-6">
-        <Card eyebrow="Forslag" title="Sett sammen rekker basert på …" toggleKey="suggest">
-          <SuggestPanel
-            games={statsGames}
-            people={suggestPeople}
-            plusMinus={plusMinus}
-            pmAvailable={!cutoffGame}
-            onMake={(label, l) =>
-              setChoice({
-                source: { type: 'suggest', label },
-                lines: l,
-                edited: false,
-              })
-            }
-          />
-        </Card>
+        {/* Forslag til rekker vises bare lokalt (npm run dev), ikke på den publiserte siden. */}
+        {import.meta.env.DEV && (
+          <Card eyebrow="Forslag" title="Sett sammen rekker basert på …" toggleKey="suggest">
+            <SuggestPanel
+              games={statsGames}
+              people={suggestPeople}
+              plusMinus={plusMinus}
+              pmAvailable={!cutoffGame}
+              onMake={(label, l) =>
+                setChoice({
+                  source: { type: 'suggest', label },
+                  lines: l,
+                  edited: false,
+                })
+              }
+            />
+          </Card>
+        )}
 
         <Card eyebrow="Oppsett" title="Rekkesammensetning" toggleKey="lineup" right="Velg spillere, eller hent rekkene fra en kamp">
           <LineupEditor

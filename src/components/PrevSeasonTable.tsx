@@ -9,27 +9,30 @@ interface Props {
 
 const fmt = (v: number, d = 2) => v.toFixed(d).replace('.', ',')
 
-type Key = 'name' | 'gp' | 'g' | 'a' | 'pts' | 'ppk' | 'shotPct' | 'now'
+type Key = 'name' | 'gp' | 'g' | 'a' | 'pts' | 'ppk' | 'shotPct' | 'now' | 'shotPctNow'
 const COLS: { key: Key; label: string; title?: string; hideMobile?: boolean }[] = [
   { key: 'gp', label: 'K', title: 'Kamper' },
   { key: 'g', label: 'Mål' },
   { key: 'a', label: 'Assist' },
   { key: 'pts', label: 'Poeng' },
   { key: 'ppk', label: 'P/K', title: 'Poeng per kamp 2025/26' },
-  { key: 'shotPct', label: 'Skudd %', hideMobile: true },
+  { key: 'shotPct', label: 'Skudd %', title: 'Skuddprosent 2025/26' },
   { key: 'now', label: 'P/K nå', title: 'Poeng per kamp denne sesongen (U18 1.div 2026/27)' },
+  { key: 'shotPctNow', label: 'Skudd % nå', title: 'Skuddprosent denne sesongen (U18 1.div 2026/27)' },
 ]
 
 /** Stange-spillernes poeng i U18 2.div 2025/26 (avsluttet sesong, fast øyeblikksbilde fra hockey.no). */
 export function PrevSeasonTable({ games }: Props) {
   const [sort, setSort] = useState<{ key: Key; dir: 'asc' | 'desc' }>({ key: 'pts', dir: 'desc' })
   // Poeng og kamper denne sesongen per spiller, for sammenligning.
-  const now = new Map<number, { gp: number; pts: number }>()
+  const now = new Map<number, { gp: number; pts: number; g: number; shots: number }>()
   for (const g of games)
     for (const p of g.players.values()) {
-      const n = now.get(p.personId) ?? { gp: 0, pts: 0 }
+      const n = now.get(p.personId) ?? { gp: 0, pts: 0, g: 0, shots: 0 }
       if (p.line != null) n.gp++
       n.pts += p.g + p.a
+      n.g += p.g
+      n.shots += p.shots
       now.set(p.personId, n)
     }
 
@@ -39,10 +42,10 @@ export function PrevSeasonTable({ games }: Props) {
     .map((p) => {
       const n = now.get(p.personId)
       const pts = p.g + p.a
-      return { ...p, pts, ppk: p.gp ? pts / p.gp : 0, shotPct: p.shots ? p.g / p.shots : 0, now: n && n.gp ? n.pts / n.gp : null }
+      return { ...p, pts, ppk: p.gp ? pts / p.gp : 0, shotPct: p.shots ? p.g / p.shots : 0, now: n && n.gp ? n.pts / n.gp : null, shotPctNow: n && n.shots ? n.g / n.shots : null }
     })
   // Sorterbar verdi; spillere uten tall i år havner nederst uansett retning.
-  const val = (r: (typeof rows)[number]) => (sort.key === 'name' ? 0 : sort.key === 'now' ? r.now : r[sort.key])
+  const val = (r: (typeof rows)[number]) => (sort.key === 'name' ? 0 : sort.key === 'now' ? r.now : sort.key === 'shotPctNow' ? r.shotPctNow : r[sort.key])
   rows.sort((a, b) => {
     if (sort.key === 'name') return (sort.dir === 'asc' ? 1 : -1) * a.lastName.localeCompare(b.lastName, 'nb')
     const va = val(a), vb = val(b)
@@ -95,9 +98,14 @@ export function PrevSeasonTable({ games }: Props) {
                   <td className="num px-2 py-1.5 text-right text-ink-2">{p.a}</td>
                   <td className="num px-2 py-1.5 text-right font-semibold text-ink">{p.pts}</td>
                   <td className="num px-2 py-1.5 text-right text-ink-2">{fmt(ppk)}</td>
-                  <td className="num hidden px-2 py-1.5 text-right text-ink-3 sm:table-cell">{p.shots ? `${fmt((p.g / p.shots) * 100, 1)} %` : '–'}</td>
+                  <td className="num px-2 py-1.5 text-right text-ink-3">{p.shots ? `${fmt((p.g / p.shots) * 100, 1)} %` : '–'}</td>
                   <td className={`num px-2 py-1.5 text-right ${ppkNow === null ? 'text-ink-3' : ppkNow >= ppk ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600'}`}>
                     {ppkNow === null ? '–' : fmt(ppkNow)}
+                  </td>
+                  <td
+                    className={`num px-2 py-1.5 text-right ${p.shotPctNow === null ? 'text-ink-3' : p.shots && p.shotPctNow >= p.g / p.shots ? 'font-semibold text-emerald-700' : 'font-semibold text-red-600'}`}
+                  >
+                    {p.shotPctNow === null ? '–' : `${fmt(p.shotPctNow * 100, 1)} %`}
                   </td>
                 </tr>
               )
@@ -106,7 +114,7 @@ export function PrevSeasonTable({ games }: Props) {
         </table>
       </div>
       <p className="text-xs text-ink-2">
-        {prev.name}, seriekamper (ikke treningskamper). «P/K nå» er poeng per kamp i U18 1.div denne sesongen – grønn = like bra eller bedre enn i fjor, rød = dårligere. Merk at det er en divisjon høyere i år.
+        {prev.name}, seriekamper (ikke treningskamper). «P/K nå» og «Skudd % nå» er tallene i U18 1.div denne sesongen – grønn = like bra eller bedre enn i fjor, rød = dårligere. Skudd føres ikke alltid i hockey live, så skuddprosenten er heller for høy enn for lav. Merk at det er en divisjon høyere i år.
       </p>
     </div>
   )
